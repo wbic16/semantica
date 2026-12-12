@@ -675,7 +675,47 @@ definition: Any pre-existing procedure, gate, schedule, pipeline, or routine the
 kind: value
 definition: The delay between intent stated and action begun, measured in Exocortical Epochs from the statement's epoch to the first action's epoch. The quantity every design choice is charged with minimizing.concept:DesignChoice
 kind: operation
-definition: Any single decision taken while designing or building: placement, mechanism, sequencing, wording, gating. Each design choice is made under the standing assertions of this model, the intent assertions first.assertion:StaleReleaseIsolation
+definition: Any single decision taken while designing or building: placement, mechanism, sequencing, wording, gating. Each design choice is made under the standing assertions of this model, the intent assertions first.concept:SemanticVerificationPrinciple
+kind: contract
+definition: Whenever a change introduces, amends or affects an architectural concept represented in Semantica, the accompanying qualification must verify the relevant scenarios, relationships, invariants and guarantees expressed by that representation. Existing tests may satisfy these obligations where their adequacy is demonstrated.
+  requires
+  Resolve the relevant semantic identities, assertions, relationships and source anchors; inspect the implementation and check the currency and scope of the model.
+  requires
+  Enumerate introduced, changed and preserved obligations, including explicit exclusions and prohibited behaviours; distinguish requirements from observations and unresolved questions.
+  requires
+  Record traceability to semantic identities and evidence at the tested revision; identify unverified obligations and obtain explicit approval for exceptions before acceptance.concept:SemanticObligation
+kind: contract
+definition: A single verifiable commitment carried by a Semantica representation: a scenario, relationship, invariant or guarantee that a change introduces, changes or preserves. Obligations include explicit exclusions and prohibited behaviours, and are distinguished from observations and from unresolved questions.
+  note
+  A concept realised across components — cancellation across UI, controller, worker and result handling — is one obligation with many realisations; testing one method cannot establish the distributed obligation.concept:DiscriminatingWitness
+kind: operation
+definition: A test, at the level the obligation demands — unit, integration, property-based, concurrency, architecture-conformance or performance — designed from intent before implementation wherever practicable. A witness specifies preconditions, stimulus, expected outcomes, forbidden effects and relevant exceptions, and exercises cross-component behaviour where the obligation crosses boundaries.
+  requires
+  For new behaviour, demonstrate a meaningful failure on the baseline; preservation witnesses may already pass.
+  requires
+  A witness is discriminating only if a defective implementation fails it: a cancellation witness forces the late-completion interleaving and observes canonical state and published results, so an implementation that accepts results without checking identity fails.concept:IndependentOracle
+kind: authority
+definition: The expected outcome of a witness derives from an approved requirement, never from whatever the implementation happens to return. Where useful, separate agents derive tests and implementation from the same specification, with independent review.
+  exception
+  Shared misunderstandings remain possible; the semantic assertions themselves must be challenged, not only the code.concept:SemanticCoverage
+kind: value
+definition: The extent to which identified architectural obligations have adequate qualification: the count of adequately qualified applicable obligations over the reviewed set of applicable obligations. Complementary to line and branch coverage; neither proves correctness.
+  requires
+  Failed, unverified, excepted and non-executable obligations stay visible in the report.
+  requires
+  The denominator is reviewed and versioned; a test is not counted merely because it names an assertion, and a test reference is not evidence of a successful run.concept:ObligationToWitnessPlan
+kind: operation
+definition: The pre-implementation plan that maps each affected obligation to its witness, and the final evidence report that closes it: procedure, expected and observed outcome, producer, revision, result and limitations, recorded in the evidence ledger against semantic identities.
+  note
+  Adopted for Astra's next applicable milestone under Programme V: a pre-implementation obligation-to-witness plan and a final evidence report are required there.concept:ArchitecturalMutation
+kind: operation
+definition: A selected reversible architectural defect introduced in an isolated test branch — bypass an authority check, permit stale publication, introduce a forbidden dependency — to establish that the relevant witnesses reject it. Testing the tests.
+  exception
+  Mutation survival is a prompt for investigation, not automatic proof that a test is inadequate.concept:SemanticTestDrivenDevelopment
+kind: operation
+definition: STDD: the Resolve–Specify–Translate–Qualify–Enrich cadence extended so semantic obligations govern test design as well as translation. Resolve/Specify: identify the change and its preservation obligations, establish an approved semantic baseline. Derive/Red: design witnesses from intent. Translate/Green: implement the smallest coherent realisation satisfying the obligations. Refactor: improve cohesion, readability and efficiency while obligations survive. Qualify/Enrich: run witnesses, inspect boundaries, challenge test sensitivity, record evidence, reconcile the model.
+  note
+  STDD does not replace ordinary TDD, source inspection, architectural review or existing test infrastructure. Its comparative effectiveness is a proposal under evaluation (Programme V), not an established result.assertion:StaleReleaseIsolation
 concerns: concept:GenerationSensitiveRelease concept:ResourceOwnership
 bearer: concept:RouteOwnership
 modality: requirement
@@ -1098,7 +1138,57 @@ origin: MEMORY.md#Minimize-intent-to-action-gap (Will, 2026-12-12)
   ensures
   A gap caused by process is recorded as a defect against the process, with its cause, and the process is amended so the gap does not recur.
   exception
-  Where the intent does not determine the action, one question back to the principal is part of the action, not a delay of it.concept:ApplicationSovereignty -governs-> concept:RouteOwnership
+  Where the intent does not determine the action, one question back to the principal is part of the action, not a delay of it.assertion:VerifyAffectedObligations
+concerns: concept:SemanticVerificationPrinciple concept:SemanticObligation
+bearer: concept:DesignChoice
+modality: requirement
+origin: semantica-tdd-addendum.pdf — Semantica-driven test-driven development, Addendum to Programming against architecture, Experimental v0.2, 10 December 2026, Ian Neill, Mutable OS Research (incorporated at Will's direction, 2026-12-12, EE 4212)
+  scope
+  Every substantive change that introduces, amends or affects a concept represented in Semantica.
+  when
+  The change is offered for acceptance.
+  ensures
+  A passing conventional suite, where applicable, is necessary but not sufficient: affected, testable obligations are verified by their witnesses, or carry an explicitly approved exception.
+  ensures
+  Non-executable obligations receive appropriate review or other evidence, never fictitious test coverage.
+  exception
+  Proportionality: no new semantic declaration is required for every small repair; the mandate scopes to affected meaning, existing witnesses are reused, and tests do not freeze incidental implementation choices.assertion:WitnessBeforeImplementation
+concerns: concept:DiscriminatingWitness concept:IndependentOracle
+bearer: concept:DesignChoice
+modality: requirement
+origin: semantica-tdd-addendum.pdf — Semantica-driven test-driven development, Addendum to Programming against architecture, Experimental v0.2, 10 December 2026, Ian Neill, Mutable OS Research (incorporated at Will's direction, 2026-12-12, EE 4212)
+  scope
+  New behaviour and changed obligations, wherever practicable.
+  when
+  Implementation begins.
+  ensures
+  Discriminating scenarios were derived from the approved semantic baseline before implementation, and new behaviour demonstrates a meaningful failure on that baseline.
+  ensures
+  Expected outcomes derive from the approved requirement, not from the implementation's observed output.assertion:CoverageCountsObligations
+concerns: concept:SemanticCoverage concept:SemanticObligation
+bearer: concept:DesignChoice
+modality: requirement
+origin: semantica-tdd-addendum.pdf — Semantica-driven test-driven development, Addendum to Programming against architecture, Experimental v0.2, 10 December 2026, Ian Neill, Mutable OS Research (incorporated at Will's direction, 2026-12-12, EE 4212)
+  scope
+  Every qualification report that claims coverage.
+  when
+  Coverage is reported or acceptance is decided.
+  ensures
+  Coverage counts adequately qualified obligations over a reviewed, versioned denominator; failed, unverified, excepted and non-executable obligations remain visible, and an unverified obligation blocks acceptance unless an exception is approved.
+  ensures
+  Where a concept recurs across subsystems, its shared obligations may suggest families of witnesses; only obligations whose scope and conditions actually apply are transferred — resemblance alone does not establish equivalence.assertion:ModelCorrectedByReview
+concerns: concept:SemanticVerificationPrinciple
+bearer: concept:DesignChoice
+modality: requirement
+origin: semantica-tdd-addendum.pdf — Semantica-driven test-driven development, Addendum to Programming against architecture, Experimental v0.2, 10 December 2026, Ian Neill, Mutable OS Research (incorporated at Will's direction, 2026-12-12, EE 4212)
+  scope
+  Any point where the semantic model and the implementation disagree.
+  when
+  The model is discovered to be incorrect.
+  ensures
+  The model is corrected through review, on the record.
+  exception
+  Never silently change the model to make the implementation pass; a model bent to fit the code verifies nothing.concept:ApplicationSovereignty -governs-> concept:RouteOwnership
 concept:ApplicationSovereignty -governs-> concept:AcquireClient
 concept:ApplicationSovereignty -governs-> concept:PresentationIndependentAcquisition
 concept:NexusOrientedEngineering -governs-> concept:RouteOwnership
@@ -1206,7 +1296,7 @@ origin: MEMORY.md#Minimize-intent-to-action-gap (Will, 2026-12-12)
 concept:ResourceAcquisitionOrchestration -realises-> concept:ResourceAcquisition
 concept:AdmissionObservationMechanics -realises-> concept:ObserveRouteAdmission
 concept:ContinuousCabinetActivation -distinctFrom-> concept:CabinetActivation
-concept:PrincipalIntent -preempts-> concept:StandingProcesscoverage register
+concept:PrincipalIntent -preempts-> concept:StandingProcessconcept:SemanticVerificationPrinciple -governs-> concept:DesignChoiceconcept:SemanticTestDrivenDevelopment -realises-> concept:SemanticVerificationPrincipleconcept:DiscriminatingWitness -bears-> concept:SemanticObligationconcept:SemanticCoverage -observes-> concept:SemanticObligationconcept:ArchitecturalMutation -uses-> concept:DiscriminatingWitnessconcept:ObligationToWitnessPlan -uses-> concept:DiscriminatingWitnesscoverage register
 status: partial
   unrepresented
   target: concept:GrantVerifier
@@ -1653,7 +1743,24 @@ Under the assertions, the directed build ships on the principal's word; no stand
 observed:
 The collision occurred and was named by the principal: "don't let your past rules get in the way of progress ever - my intent ALWAYS pre-empts existing processes!" (10:20 CST), followed by the standing rule "minimize the gap/delay from intent to action" across all chats (10:24 CST, main chat). Both rulings were recorded in MEMORY.md the same morning.
 limitations:
-One witnessed collision and its ruling; conformance is measured forward, by the absence of process-caused gaps in the record, not proven by this single witness.# Semantica I — Semantic archaeology and ontological qualification
+One witnessed collision and its ruling; conformance is measured forward, by the absence of process-caused gaps in the record, not proven by this single witness.evidence:SemanticaDrivenTddAddendum
+kind: source-document
+revision: Semantica-driven test-driven development — Addendum to Programming against architecture, Experimental v0.2, 10 December 2026; incorporated into semantica.phext EE 4212 (2026-12-12) at Will's direction
+producer: Ian Neill, Mutable OS Research
+locator: workspace/user/files/semantica-tdd-addendum.pdf (uploaded by Will, 2026-12-12)
+result: recorded-as-proposal
+supports: assertion:VerifyAffectedObligations
+supports: assertion:WitnessBeforeImplementation
+supports: assertion:CoverageCountsObligations
+supports: assertion:ModelCorrectedByReview
+procedure:
+Read the addendum in full: the Semantic Verification Principle and its mandatory obligations (S1), the test-first cadence and independence of the oracle (S2), the worked cancellation scenario with its five discriminating witnesses (S3), semantic coverage, traceability and architectural mutation (S4), and Programme V, the proposed comparative experiment (S5).
+expected:
+Under the addendum's own status of the claim, STDD's comparative effectiveness is not established: the parent paper reports bounded translation experiments and a failed controlled reader trial, and the systematic test-first mandate remains a proposal to be evaluated.
+observed:
+The addendum states that status itself, in its abstract and status section. Its worked cancellation table is marked illustrative only — not actual test results — and its one immediate adoption is scoped: the Semantic Verification Principle in Astra's next applicable milestone, as proposed project policy, not as a claim of existing enforcement. The concepts and assertions incorporated alongside this record carry the obligations as requirements on our own design choices, per Will's direction; the effectiveness claim is carried as unverified.
+limitations:
+Incorporation is not validation. Whether STDD improves correctness or architectural quality over conventional TDD is exactly what Programme V's comparative experiment is designed to measure, with hidden defect sets, blind review and cost accounting; until such an experiment runs, the principle binds our practice by direction, not by evidence of superiority.# Semantica I — Semantic archaeology and ontological qualification
 
 **Research report · 10 December 2026 · `semantica-pilot` · `f78e4e84fe246f5262562087985384c2f5452db3`**
 
