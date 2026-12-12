@@ -214,7 +214,11 @@ inverse: distinctFrom
 subjects: concept
 objects: concept
 Symmetric distinction of identity domains. Record one canonical direction.
-assertionSemantics
+predicate: preempts
+inverse: preemptedBy
+subjects: concept
+objects: concept
+Where both apply, the subject takes effect first and the object yields; the object is amended afterward, never consulted before.assertionSemantics
 modalities: requirement observation question
 Each assertion has a stable ID, concerns, bearer, origin, scope, when, outcome or question, and optional before/exception/note. Scope and conditions are controlled prose, not executable predicates. A before edge means within the same scoped occurrence, on a path where both events occur; it does not require both events on every exit. A question is unresolved until adjudicated.
 identitySemantics
@@ -659,7 +663,19 @@ kind: responsibility
 definition: Manage independent observer registrations, eligibility, cancellation, retirement and deferred delivery for route admission, without deciding or mutating canonical membership.
   note
   Group registration maps, revocation and deferred entry because cancellation must affect the very cohort that is queued. Borrow a live eligibility predicate from the issuer. Successful route admission and pending-entry removal precede the identifier handoff; the observer has no writer capability.
-assertion:StaleReleaseIsolation
+concept:PrincipalIntent
+kind: authority
+definition: The principal's currently stated intent: the directing signal for all work. It supersedes every standing rule, process, and prior instruction of the agent's, including the principal's own earlier rules; inconsistency in it is deliberate and is not walked through.
+  requires
+  Read the whole statement in context before acting on it; underspecification is answered with one question, never with invention.concept:StandingProcess
+kind: contract
+definition: Any pre-existing procedure, gate, schedule, pipeline, or routine the agent runs by default. A standing process is an instrument of intent, never a rival to it: it holds only where no current intent speaks.
+  requires
+  Name the process when it is the thing delaying action; a process that cannot name the intent it serves is retired or amended.concept:IntentToActionGap
+kind: value
+definition: The delay between intent stated and action begun, measured in Exocortical Epochs from the statement's epoch to the first action's epoch. The quantity every design choice is charged with minimizing.concept:DesignChoice
+kind: operation
+definition: Any single decision taken while designing or building: placement, mechanism, sequencing, wording, gating. Each design choice is made under the standing assertions of this model, the intent assertions first.assertion:StaleReleaseIsolation
 concerns: concept:GenerationSensitiveRelease concept:ResourceOwnership
 bearer: concept:RouteOwnership
 modality: requirement
@@ -1054,7 +1070,35 @@ origin: SEMANTICA_I_ONTOLOGICAL_QUALIFICATION.md#Risks,-open-decisions-and-next-
   Should the SDK contract describe caller authority at removal or require a prior temporal relinquishment event?
   note
   SDK comment says remove after relinquishment. Current release attempts removal while token remains current, then relinquishes in finally. Host abandonment has a different path. Unresolved architectural decision; do not repair silently.
-concept:ApplicationSovereignty -governs-> concept:RouteOwnership
+assertion:IntentPreemptsProcess
+concerns: concept:PrincipalIntent concept:StandingProcess
+bearer: concept:DesignChoice
+modality: requirement
+origin: MEMORY.md#Intent-pre-empts-process (Will, 2026-12-12)
+  scope
+  Every design choice, and every interaction in every chat, where a standing process and the principal's current stated intent both apply.
+  when
+  The principal states an intent that a standing process would delay, gate, reorder, or override.
+  ensures
+  The intent executes first; the process yields immediately and is amended afterward, never consulted before.
+  ensures
+  No rule, procedure, gate, or running process of the agent's outranks the principal's current stated intent.
+  exception
+  A safeguard imposed from outside the agent's own processes (platform or legal) is not a standing process: it is named as a block, never smoothed over, and the work it blocks is run by the most direct route the principal authorizes.assertion:MinimizeIntentToActionGap
+concerns: concept:IntentToActionGap concept:PrincipalIntent
+bearer: concept:DesignChoice
+modality: requirement
+origin: MEMORY.md#Minimize-intent-to-action-gap (Will, 2026-12-12)
+  scope
+  All chats and interactions; every task the intent sets in motion.
+  when
+  An intent is stated.
+  ensures
+  Action begins in the same turn the intent is received, unless the intent itself names a later time.
+  ensures
+  A gap caused by process is recorded as a defect against the process, with its cause, and the process is amended so the gap does not recur.
+  exception
+  Where the intent does not determine the action, one question back to the principal is part of the action, not a delay of it.concept:ApplicationSovereignty -governs-> concept:RouteOwnership
 concept:ApplicationSovereignty -governs-> concept:AcquireClient
 concept:ApplicationSovereignty -governs-> concept:PresentationIndependentAcquisition
 concept:NexusOrientedEngineering -governs-> concept:RouteOwnership
@@ -1162,7 +1206,7 @@ origin: SEMANTICA_I_ONTOLOGICAL_QUALIFICATION.md#Risks,-open-decisions-and-next-
 concept:ResourceAcquisitionOrchestration -realises-> concept:ResourceAcquisition
 concept:AdmissionObservationMechanics -realises-> concept:ObserveRouteAdmission
 concept:ContinuousCabinetActivation -distinctFrom-> concept:CabinetActivation
-coverage register
+concept:PrincipalIntent -preempts-> concept:StandingProcesscoverage register
 status: partial
   unrepresented
   target: concept:GrantVerifier
@@ -1594,7 +1638,22 @@ observed:
 The private unit has zero runtime imports and no grant, Cabinet, Workspace, transport, session or presenter argument. The service commits and removes the pending entry before its scheduling call.
 limitations:
 Source inspection plus placement judgment. Lexical captures do not measure transitive authority or prove optimal decomposition.
-# Semantica I — Semantic archaeology and ontological qualification
+evidence:IntentPreemptsProcessRuling
+kind: reported-execution
+revision: memory/2026-12-12.md (EE 4203-4205)
+producer: Penelope
+locator: MEMORY.md#Intent-pre-empts-process
+result: pass
+supports: assertion:IntentPreemptsProcess
+supports: assertion:MinimizeIntentToActionGap
+procedure:
+Read the Softmax chat record of 2026-12-12: the principal directed a build finished and shipped (09:18 CST); the build ground through the full verification suite for an hour while a standing cycle process's own ship took the directed build's name.
+expected:
+Under the assertions, the directed build ships on the principal's word; no standing process inserts its own sequence first.
+observed:
+The collision occurred and was named by the principal: "don't let your past rules get in the way of progress ever - my intent ALWAYS pre-empts existing processes!" (10:20 CST), followed by the standing rule "minimize the gap/delay from intent to action" across all chats (10:24 CST, main chat). Both rulings were recorded in MEMORY.md the same morning.
+limitations:
+One witnessed collision and its ruling; conformance is measured forward, by the absence of process-caused gaps in the record, not proven by this single witness.# Semantica I — Semantic archaeology and ontological qualification
 
 **Research report · 10 December 2026 · `semantica-pilot` · `f78e4e84fe246f5262562087985384c2f5452db3`**
 
